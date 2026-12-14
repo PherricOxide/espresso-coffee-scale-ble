@@ -37,6 +37,29 @@ jobs:
           rustup toolchain install "$msrv" --profile minimal
           cargo "+$msrv" test
 
+  semver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the release tags are the baseline
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-semver-checks
+      # The crate is not on crates.io yet, so compare with the latest release tag (v*), not
+      # the latest published version. A breaking change since that tag fails unless
+      # Cargo.toml's version was bumped to allow it (0.1.x -> 0.2.0).
+      - name: No unannounced breaking changes since the latest release tag
+        run: |
+          baseline=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -z "$baseline" ]; then
+            echo "::notice::No v* release tag yet, so there is nothing to compare against."
+            exit 0
+          fi
+          echo "Comparing with $baseline"
+          cargo semver-checks --baseline-rev "$baseline"
+
   coverage-and-mutants:
     runs-on: ubuntu-latest
     steps:

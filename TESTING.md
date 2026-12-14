@@ -23,7 +23,14 @@ cargo kani                                                     # 8 harnesses, ~3
 cargo install cargo-llvm-cov cargo-mutants                     # once
 cargo llvm-cov --lib                                           # unit-test line coverage
 cargo mutants                                                  # every mutant must be caught
+
+cargo install cargo-semver-checks                              # once
+cargo semver-checks --baseline-rev v0.1.0                      # breaking API changes since a release
 ```
+
+The last check is about the public API rather than behavior: it fails if the API changed
+incompatibly since the given release without a version bump that allows it (0.1.x → 0.2.0).
+CI compares with the latest `v*` tag.
 
 CI runs all of them on every push.
 
