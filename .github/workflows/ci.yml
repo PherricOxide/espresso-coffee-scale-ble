@@ -13,7 +13,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # Installs the toolchain and components named in rust-toolchain.toml.
       - run: rustup toolchain install
       - run: rustup target add riscv32imac-unknown-none-elf
@@ -27,10 +27,20 @@ jobs:
       - name: Builds without std
         run: cargo build --lib --target riscv32imac-unknown-none-elf
 
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Tests pass on the minimum supported Rust version, rust-version in Cargo.toml
+        run: |
+          msrv=$(sed -n 's/^rust-version *= *"\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$msrv" --profile minimal
+          cargo "+$msrv" test
+
   coverage-and-mutants:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: rustup toolchain install
       - uses: taiki-e/install-action@v2
         with:
@@ -45,5 +55,5 @@ jobs:
   kani:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: model-checking/kani-github-action@v1

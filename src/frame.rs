@@ -167,7 +167,8 @@ mod tests {
         let field = Field::<MockLayout>::at(4);
         let mut frame = Frame::<MockLayout>::new();
 
-        // act
+        // act: the explicit clone runs the hand-written `Clone` impl, so coverage counts it
+        #[allow(clippy::clone_on_copy)]
         frame.set(Clone::clone(&field), 0x99);
 
         // assert
