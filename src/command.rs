@@ -5,8 +5,8 @@ use crate::{DecodeError, FRAME_LEN};
 /// A message an app writes to the scale's
 /// [write characteristic](crate::gatt::WRITE_CHARACTERISTIC_UUID16).
 ///
-/// Every command is a 7-byte frame: [`MODEL_BYTE`](crate::MODEL_BYTE), a message type, four
-/// data bytes and an XOR checksum.
+/// Every command is a 7-byte frame: the model byte `0x03`, a message type, four data bytes
+/// and an XOR checksum.
 ///
 /// ```
 /// use espresso_coffee_scale_ble::{Command, HeartbeatRequirement};

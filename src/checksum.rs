@@ -1,6 +1,6 @@
 /// The scale protocol appends a checksum byte to the end with a value equal to the XOR of all bytes before it.
 #[must_use]
-pub fn xor_checksum(bytes: &[u8]) -> u8 {
+pub(crate) fn xor_checksum(bytes: &[u8]) -> u8 {
     bytes.iter().fold(0, |checksum, byte| checksum ^ byte)
 }
 

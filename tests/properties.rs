@@ -4,9 +4,19 @@
 use espresso_coffee_scale_ble::{
     BatteryPercent, Button, ButtonPress, Command, DecodeError, DisplaySettings, FRAME_LEN,
     FirmwareVersion, HeartbeatRequirement, Notification, PowerSource, Press, Stability, Status,
-    TimerAction, Timestamp, Weight, WeightReading, WeightUnit, xor_checksum,
+    TimerAction, Timestamp, Weight, WeightReading, WeightUnit,
 };
 use proptest::prelude::*;
+
+/// The first byte of every frame, from the protocol documentation. Written out here rather
+/// than taken from the crate, so the tests check the crate against the documentation.
+const MODEL_BYTE: u8 = 0x03;
+
+/// The protocol's checksum: the XOR of every byte before it. Written out here rather than
+/// taken from the crate, for the same reason.
+fn xor_checksum(bytes: &[u8]) -> u8 {
+    bytes.iter().fold(0, |checksum, byte| checksum ^ byte)
+}
 
 fn heartbeat() -> impl Strategy<Value = HeartbeatRequirement> {
     prop_oneof![
@@ -141,7 +151,7 @@ proptest! {
         ]
     ) {
         let (body, checksum) = frame.split_at(frame.len() - 1);
-        prop_assert_eq!(body[0], espresso_coffee_scale_ble::MODEL_BYTE);
+        prop_assert_eq!(body[0], MODEL_BYTE);
         prop_assert_eq!(xor_checksum(body), checksum[0]);
     }
 

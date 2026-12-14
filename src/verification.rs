@@ -6,9 +6,10 @@
 //! a concrete counterexample. It also checks every harness for panics, arithmetic overflow
 //! and out-of-bounds indexing without being asked.
 
+use crate::checksum::xor_checksum;
 use crate::{
     BatteryPercent, Command, DecodeError, FRAME_LEN, Notification, TIMESTAMPED_WEIGHT_FRAME_LEN,
-    Timestamp, Weight, xor_checksum,
+    Timestamp, Weight,
 };
 
 impl kani::Arbitrary for Timestamp {

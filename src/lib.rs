@@ -12,7 +12,6 @@ mod notification;
 mod verification;
 mod weight;
 
-pub use checksum::xor_checksum;
 pub use command::{Command, DisplaySettings, HeartbeatRequirement, TimerAction};
 pub use error::DecodeError;
 pub use notification::{
@@ -29,7 +28,7 @@ use core::time::Duration;
 /// advertised name instead.
 ///
 /// Source: <https://decentespresso.com/decentscale_api> ("Packet structure").
-pub const MODEL_BYTE: u8 = 0x03;
+pub(crate) const MODEL_BYTE: u8 = 0x03;
 
 /// Length in bytes of every command (app to scale) and of every notification except
 /// timestamped weight readings.
