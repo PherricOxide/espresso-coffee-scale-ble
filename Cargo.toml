@@ -3,7 +3,7 @@ name          = "espresso-coffee-scale-ble"
 version       = "0.1.0"
 description   = "no_std, zero-dependency codec for the Decent Scale Bluetooth LE protocol, for apps and scale firmware"
 readme        = "README.md"
-keywords      = ["decent", "espresso", "scale", "ble", "no-std"]
+keywords      = ["decent", "espresso", "coffee", "ble", "no-std"]
 categories    = ["embedded", "no-std", "no-std::no-alloc", "encoding", "hardware-support"]
 rust-version  = "1.88"
 # Set here rather than inherited from the workspace: the crate is also published on its own,
