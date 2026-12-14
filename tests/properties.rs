@@ -83,6 +83,19 @@ fn notification() -> impl Strategy<Value = Notification> {
     ]
 }
 
+/// The notification encoded as 7 bytes: a weight reading loses its timestamp. Mapping, rather
+/// than rejecting 10-byte frames, keeps large runs (`PROPTEST_CASES=2000000`) under proptest's
+/// limit on rejected inputs.
+fn without_timestamp(notification: Notification) -> Notification {
+    match notification {
+        Notification::Weight(reading) => Notification::Weight(WeightReading {
+            timestamp: None,
+            ..reading
+        }),
+        other => other,
+    }
+}
+
 /// Mostly-valid frames: a valid frame with a few bytes overwritten, so the decoders' deeper
 /// branches are reached far more often than with uniformly random bytes. Half of them get a
 /// new checksum, so they get past checksum verification to the field checks.
@@ -164,10 +177,12 @@ proptest! {
     /// The same for 7-byte notifications; 10-byte ones have no verified checksum.
     #[test]
     fn notification_decode_given_a_single_bit_error_reports_a_checksum_mismatch(
-        notification in notification(), byte_index in 0..FRAME_LEN, bit in 0..8_u32
+        notification in notification().prop_map(without_timestamp),
+        byte_index in 0..FRAME_LEN,
+        bit in 0..8_u32
     ) {
         let mut frame = notification.encode().to_vec();
-        prop_assume!(frame.len() == FRAME_LEN);
+        prop_assert_eq!(frame.len(), FRAME_LEN);
         frame[byte_index] ^= 1 << bit;
         let decoded = Notification::decode(&frame);
         prop_assert!(
