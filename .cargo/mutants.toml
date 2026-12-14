@@ -1,0 +1,12 @@
+# cargo-mutants settings when this crate is built on its own. Inside the coffee-scale
+# workspace, the workspace's .cargo/mutants.toml applies instead.
+
+# Kani harnesses: compiled only under `cargo kani`, so `cargo test` never sees a mutation.
+exclude_globs = ["src/verification.rs"]
+
+# Equivalent mutants: they change the code but not its behavior, so no test can catch them.
+exclude_re = [
+    # The Bluetooth Base UUID is zero in the bits the 16-bit UUID is shifted into, so `|`
+    # and `^` give the same result.
+    'gatt\.rs:.*: replace \| with \^ in expand_uuid16',
+]

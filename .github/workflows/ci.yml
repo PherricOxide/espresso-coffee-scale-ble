@@ -1,0 +1,49 @@
+# Runs when this crate is its own repository. Inside the coffee-scale workspace, GitHub
+# ignores this file and scripts/check.sh runs the same checks.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Installs the toolchain and components named in rust-toolchain.toml.
+      - run: rustup toolchain install
+      - run: rustup target add riscv32imac-unknown-none-elf
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - name: Property tests, 2,000,000 cases each
+        run: cargo test --release --test properties
+        env:
+          PROPTEST_CASES: "2000000"
+      - name: Builds without std
+        run: cargo build --lib --target riscv32imac-unknown-none-elf
+
+  coverage-and-mutants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov,cargo-mutants
+      - name: Unit-test line coverage of at least 90% in every file
+        run: |
+          cargo llvm-cov --lib --summary-only --json --output-path coverage.json
+          jq -e '[.data[0].files[].summary.lines.percent, .data[0].totals.lines.percent]
+                 | all(. >= 90)' coverage.json
+      - run: cargo mutants
+
+  kani:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: model-checking/kani-github-action@v1

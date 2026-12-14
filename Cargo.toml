@@ -1,0 +1,32 @@
+[package]
+name          = "espresso-coffee-scale-ble"
+version       = "0.1.0"
+description   = "no_std, zero-dependency codec for the Decent Scale Bluetooth LE protocol, for apps and scale firmware"
+readme        = "README.md"
+keywords      = ["decent", "espresso", "scale", "ble", "no-std"]
+categories    = ["embedded", "no-std", "no-std::no-alloc", "encoding", "hardware-support"]
+rust-version  = "1.88"
+# Set here rather than inherited from the workspace: the crate is also published on its own,
+# outside this workspace, by scripts/publish-ble.sh.
+edition       = "2024"
+license       = "GPL-3.0-or-later"
+repository    = "https://github.com/PherricOxide/espresso-coffee-scale-ble"
+# Repository tooling that users of the published crate do not need.
+exclude       = [".github/", ".cargo/", ".gitignore"]
+
+[dependencies]
+# Intentionally empty: the crate is a pure codec usable from any BLE stack.
+
+[dev-dependencies]
+# tests/properties.rs: property-based tests
+proptest = "1.12"
+
+# The workspace's lints, repeated for the same reason.
+[lints.rust]
+unsafe_code     = "forbid"
+# `cargo kani` compiles with --cfg kani
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+[lints.clippy]
+# pedantic findings are errors in every `cargo clippy` run
+pedantic = { level = "deny", priority = -1 }
